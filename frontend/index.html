@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sorting Algorithm Tournament</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #fff;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            animation: fadeIn 0.6s ease-in;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header .trophy {
+            font-size: 3rem;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            color: #333;
+            animation: slideUp 0.6s ease-out;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card h2 {
+            margin-bottom: 20px;
+            color: #667eea;
+            font-size: 1.8rem;
+        }
+
+        .algorithms-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .algo-card {
+            padding: 20px;
+            border-radius: 15px;
+            border: 3px solid transparent;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            font-weight: bold;
+            background: #f0f0f0;
+            position: relative;
+        }
+
+        .algo-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .algo-card.selected {
+            background: linear-gradient(135deg, var(--algo-color) 0%, var(--algo-color-dark) 100%);
+            color: white;
+            border-color: var(--algo-color);
+        }
+
+        .algo-card.selected::after {
+            content: '✓';
+            position: absolute;
+            top: 5px;
+            right: 10px;
+            font-size: 1.5rem;
+        }
+
+        .controls {
+            margin: 20px 0;
+        }
+
+        .control-group {
+            margin-bottom: 20px;
+        }
+
+        .control-group label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: bold;
+            color: #555;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 8px;
+            border-radius: 5px;
+            background: #ddd;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #667eea;
+            cursor: pointer;
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #667eea;
+            cursor: pointer;
+        }
+
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .array-preview {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+        }
+
+        .array-preview .values {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .array-preview .value {
+            background: #667eea;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-weight: bold;
+            font-family: monospace;
+        }
+
+        .race-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-top: 20px;
+        }
+
+        .racer {
+            background: rgba(255,255,255,0.1);
+            padding: 20px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+        }
+
+        .racer-header {
+            text-align: center;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: white;
+        }
+
+        .visualization {
+            background: rgba(0,0,0,0.2);
+            height: 300px;
+            border-radius: 10px;
+            padding: 20px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            gap: 3px;
+            margin-bottom: 20px;
+        }
+
+        .bar {
+            flex: 1;
+            max-width: 30px;
+            border-radius: 5px 5px 0 0;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .bar.active {
+            background: #fbbf24 !important;
+            box-shadow: 0 0 20px #fbbf24;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            background: rgba(0,0,0,0.2);
+            padding: 15px;
+            border-radius: 10px;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: white;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.8;
+            color: white;
+        }
+
+        .bracket {
+            display: flex;
+            gap: 30px;
+            overflow-x: auto;
+            padding: 20px;
+        }
+
+        .round {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            min-width: 200px;
+        }
+
+        .round-title {
+            text-align: center;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #667eea;
+            font-size: 1.2rem;
+        }
+
+        .match {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            border: 2px solid #ddd;
+            transition: all 0.3s ease;
+        }
+
+        .match.active {
+            border-color: #667eea;
+            box-shadow: 0 0 20px rgba(102, 126, 234, 0.5);
+            transform: scale(1.05);
+        }
+
+        .match-competitor {
+            padding: 8px;
+            margin: 5px 0;
+            border-radius: 5px;
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .match-vs {
+            text-align: center;
+            font-size: 0.9rem;
+            color: #999;
+            margin: 5px 0;
+        }
+
+        .match-winner {
+            text-align: center;
+            color: #38ef7d;
+            font-weight: bold;
+            margin-top: 10px;
+            font-size: 0.9rem;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .racing-indicator {
+            text-align: center;
+            padding: 15px;
+            background: #fbbf24;
+            color: #000;
+            border-radius: 10px;
+            font-weight: bold;
+            font-size: 1.2rem;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        @media (max-width: 768px) {
+            .race-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .algorithms-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .header h1 {
+                font-size: 1.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="trophy">🏆</div>
+            <h1>Sorting Algorithm Tournament</h1>
+        </div>
+
+        <!-- Selection Screen -->
+        <div id="selectionScreen">
+            <div class="card">
+                <h2>🎯 Select Competitors (<span id="selectedCount">0</span> selected)</h2>
+                <div class="algorithms-grid" id="algorithmsGrid"></div>
+            </div>
+
+            <div class="card">
+                <h2>⚙️ Array Configuration</h2>
+                <div class="controls">
+                    <div class="control-group">
+                        <label>Array Size: <span id="arraySizeValue">15</span> elements</label>
+                        <input type="range" id="arraySize" min="8" max="25" value="15">
+                    </div>
+                    <button class="btn btn-success" onclick="generateNewArray()">
+                        🔀 Generate New Random Array
+                    </button>
+                    <div class="array-preview">
+                        <strong>Current Array:</strong>
+                        <div class="values" id="arrayPreview"></div>
+                    </div>
+                </div>
+            </div>
+
+            <button class="btn btn-primary" id="startTournamentBtn" onclick="startTournament()" disabled>
+                ▶️ Start Tournament
+            </button>
+        </div>
+
+        <!-- Tournament Screen -->
+        <div id="tournamentScreen" class="hidden">
+            <div class="card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <h2>🔥 Current Match</h2>
+                    <button class="btn btn-success" id="startRaceBtn" onclick="startRace()" style="width: auto;">
+                        ⚡ Start Race!
+                    </button>
+                </div>
+                <div id="racingIndicator" class="racing-indicator hidden">
+                    ⚡ Racing in Progress...
+                </div>
+                <div class="race-container" id="raceContainer"></div>
+            </div>
+
+            <div class="card">
+                <h2>📊 Tournament Bracket</h2>
+                <div class="bracket" id="bracket"></div>
+            </div>
+
+            <button class="btn btn-secondary" onclick="resetTournament()">
+                🔄 New Tournament
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const ALGORITHMS = [
+            { id: 'bubble', name: 'Bubble Sort', color: '#ef4444', colorDark: '#dc2626' },
+            { id: 'selection', name: 'Selection Sort', color: '#f59e0b', colorDark: '#d97706' },
+            { id: 'insertion', name: 'Insertion Sort', color: '#eab308', colorDark: '#ca8a04' },
+            { id: 'merge', name: 'Merge Sort', color: '#22c55e', colorDark: '#16a34a' },
+            { id: 'quick', name: 'Quick Sort', color: '#3b82f6', colorDark: '#2563eb' },
+            { id: 'heap', name: 'Heap Sort', color: '#8b5cf6', colorDark: '#7c3aed' },
+            { id: 'radix', name: 'Radix Sort', color: '#ec4899', colorDark: '#db2777' }
+        ];
+
+        let selectedAlgos = [];
+        let inputArray = [];
+        let tournament = null;
+        let currentMatch = null;
+        let isRacing = false;
+
+        // Initialize
+        window.onload = function() {
+            renderAlgorithms();
+            generateNewArray();
+            
+            document.getElementById('arraySize').addEventListener('input', function(e) {
+                document.getElementById('arraySizeValue').textContent = e.target.value;
+                generateNewArray();
+            });
+        };
+
+        function renderAlgorithms() {
+            const grid = document.getElementById('algorithmsGrid');
+            grid.innerHTML = '';
+            
+            ALGORITHMS.forEach(algo => {
+                const card = document.createElement('div');
+                card.className = 'algo-card';
+                card.style.setProperty('--algo-color', algo.color);
+                card.style.setProperty('--algo-color-dark', algo.colorDark);
+                card.textContent = algo.name;
+                card.onclick = () => toggleAlgorithm(algo.id, card);
+                grid.appendChild(card);
+            });
+        }
+
+        function toggleAlgorithm(id, element) {
+            const index = selectedAlgos.indexOf(id);
+            if (index > -1) {
+                selectedAlgos.splice(index, 1);
+                element.classList.remove('selected');
+            } else {
+                selectedAlgos.push(id);
+                element.classList.add('selected');
+            }
+            
+            document.getElementById('selectedCount').textContent = selectedAlgos.length;
+            document.getElementById('startTournamentBtn').disabled = selectedAlgos.length < 2;
+        }
+
+        function generateNewArray() {
+            const size = parseInt(document.getElementById('arraySize').value);
+            inputArray = Array.from({ length: size }, () => Math.floor(Math.random() * 100) + 1);
+            
+            const preview = document.getElementById('arrayPreview');
+            preview.innerHTML = '';
+            inputArray.forEach(val => {
+                const span = document.createElement('span');
+                span.className = 'value';
+                span.textContent = val;
+                preview.appendChild(span);
+            });
+        }
+
+        function startTournament() {
+            if (selectedAlgos.length < 2) {
+                alert('Please select at least 2 algorithms');
+                return;
+            }
+
+            tournament = createTournament(selectedAlgos, inputArray);
+            currentMatch = tournament.rounds[0].matches[0];
+            
+            document.getElementById('selectionScreen').classList.add('hidden');
+            document.getElementById('tournamentScreen').classList.remove('hidden');
+            
+            renderRaceView();
+            renderBracket();
+        }
+
+        function createTournament(algos, array) {
+            const tournamentId = 'tournament-' + Date.now();
+            let competitors = [...algos];
+            const rounds = [];
+            
+            while (competitors.length > 1) {
+                const roundMatches = [];
+                for (let i = 0; i < competitors.length; i += 2) {
+                    if (i + 1 < competitors.length) {
+                        roundMatches.push({
+                            id: `match-${i}-${Date.now()}`,
+                            algo1: competitors[i],
+                            algo2: competitors[i + 1],
+                            winner: null
+                        });
+                    } else {
+                        roundMatches.push({
+                            id: `match-${i}-${Date.now()}`,
+                            algo1: competitors[i],
+                            algo2: competitors[i],
+                            winner: competitors[i]
+                        });
+                    }
+                }
+                rounds.push({ matches: roundMatches });
+                competitors = competitors.filter((_, idx) => idx % 2 === 0);
+            }
+            
+            return { id: tournamentId, algorithms: algos, inputArray: array, rounds };
+        }
+
+        function renderRaceView() {
+            const container = document.getElementById('raceContainer');
+            container.innerHTML = '';
+            
+            const algo1 = ALGORITHMS.find(a => a.id === currentMatch.algo1);
+            const algo2 = ALGORITHMS.find(a => a.id === currentMatch.algo2);
+            
+            [algo1, algo2].forEach((algo, idx) => {
+                const racer = document.createElement('div');
+                racer.className = 'racer';
+                racer.innerHTML = `
+                    <div class="racer-header" style="background: ${algo.color};">
+                        ${algo.name}
+                    </div>
+                    <div class="visualization" id="viz${idx}"></div>
+                    <div class="stats">
+                        <div class="stat">
+                            <div class="stat-value" id="comps${idx}">0</div>
+                            <div class="stat-label">Comparisons</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value" id="swaps${idx}">0</div>
+                            <div class="stat-label">Swaps</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value" id="time${idx}">0</div>
+                            <div class="stat-label">ms</div>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(racer);
+                
+                // Initialize visualization
+                renderBars(idx, inputArray, algo.color);
+            });
+        }
+
+        function renderBars(vizIdx, array, color) {
+            const viz = document.getElementById(`viz${vizIdx}`);
+            viz.innerHTML = '';
+            const maxVal = Math.max(...array);
+            
+            array.forEach((val, idx) => {
+                const bar = document.createElement('div');
+                bar.className = 'bar';
+                bar.style.height = `${(val / maxVal) * 100}%`;
+                bar.style.background = color;
+                bar.dataset.index = idx;
+                viz.appendChild(bar);
+            });
+        }
+
+        async function startRace() {
+            if (isRacing) return;
+            isRacing = true;
+            
+            document.getElementById('startRaceBtn').classList.add('hidden');
+            document.getElementById('racingIndicator').classList.remove('hidden');
+            
+            const algo1 = ALGORITHMS.find(a => a.id === currentMatch.algo1);
+            const algo2 = ALGORITHMS.find(a => a.id === currentMatch.algo2);
+            
+            const array1 = [...inputArray];
+            const array2 = [...inputArray];
+            
+            const results = await Promise.all([
+                simulateSort(array1, 0, algo1.color),
+                simulateSort(array2, 1, algo2.color)
+            ]);
+            
+            const winner = results[0].time < results[1].time ? currentMatch.algo1 : currentMatch.algo2;
+            currentMatch.winner = winner;
+            
+            isRacing = false;
+            document.getElementById('racingIndicator').classList.add('hidden');
+            
+            setTimeout(() => {
+                advanceMatch(winner);
+            }, 1500);
+        }
+
+        async function simulateSort(array, vizIdx, color) {
+            let comparisons = 0;
+            let swaps = 0;
+            const startTime = Date.now();
+            
+            // Bubble sort simulation
+            for (let i = 0; i < array.length; i++) {
+                for (let j = 0; j < array.length - i - 1; j++) {
+                    comparisons++;
+                    
+                    // Highlight bars
+                    highlightBars(vizIdx, [j, j + 1]);
+                    updateStats(vizIdx, comparisons, swaps, Date.now() - startTime);
+                    await sleep(50);
+                    
+                    if (array[j] > array[j + 1]) {
+                        [array[j], array[j + 1]] = [array[j + 1], array[j]];
+                        swaps++;
+                        renderBars(vizIdx, array, color);
+                        highlightBars(vizIdx, [j, j + 1]);
+                        updateStats(vizIdx, comparisons, swaps, Date.now() - startTime);
+                        await sleep(50);
+                    }
+                    
+                    clearHighlights(vizIdx);
+                }
+            }
+            
+            const time = Date.now() - startTime;
+            return { time, comparisons, swaps };
+        }
+
+        function highlightBars(vizIdx, indices) {
+            const viz = document.getElementById(`viz${vizIdx}`);
+            const bars = viz.querySelectorAll('.bar');
+            indices.forEach(idx => {
+                if (bars[idx]) bars[idx].classList.add('active');
+            });
+        }
+
+        function clearHighlights(vizIdx) {
+            const viz = document.getElementById(`viz${vizIdx}`);
+            const bars = viz.querySelectorAll('.bar');
+            bars.forEach(bar => bar.classList.remove('active'));
+        }
+
+        function updateStats(vizIdx, comps, swaps, time) {
+            document.getElementById(`comps${vizIdx}`).textContent = comps;
+            document.getElementById(`swaps${vizIdx}`).textContent = swaps;
+            document.getElementById(`time${vizIdx}`).textContent = time;
+        }
+
+        function advanceMatch(winner) {
+            const roundIdx = tournament.rounds.findIndex(r => 
+                r.matches.some(m => m.id === currentMatch.id)
+            );
+            
+            if (roundIdx < tournament.rounds.length - 1) {
+                const nextRound = tournament.rounds[roundIdx + 1];
+                const nextMatch = nextRound.matches.find(m => !m.winner);
+                if (nextMatch) {
+                    currentMatch = nextMatch;
+                    renderRaceView();
+                    renderBracket();
+                    document.getElementById('startRaceBtn').classList.remove('hidden');
+                }
+            } else {
+                const winnerAlgo = ALGORITHMS.find(a => a.id === winner);
+                alert(`🏆 CHAMPION: ${winnerAlgo.name}!`);
+                document.getElementById('startRaceBtn').classList.add('hidden');
+            }
+        }
+
+        function renderBracket() {
+            const bracket = document.getElementById('bracket');
+            bracket.innerHTML = '';
+            
+            tournament.rounds.forEach((round, rIdx) => {
+                const roundDiv = document.createElement('div');
+                roundDiv.className = 'round';
+                roundDiv.innerHTML = `<div class="round-title">Round ${rIdx + 1}</div>`;
+                
+                round.matches.forEach(match => {
+                    const matchDiv = document.createElement('div');
+                    matchDiv.className = 'match';
+                    if (match.id === currentMatch.id) {
+                        matchDiv.classList.add('active');
+                    }
+                    
+                    const algo1 = ALGORITHMS.find(a => a.id === match.algo1);
+                    const algo2 = ALGORITHMS.find(a => a.id === match.algo2);
+                    
+                    matchDiv.innerHTML = `
+                        <div class="match-competitor">${algo1.name}</div>
+                        <div class="match-vs">VS</div>
+                        <div class="match-competitor">${algo2.name}</div>
+                        ${match.winner ? `<div class="match-winner">✓ ${ALGORITHMS.find(a => a.id === match.winner).name}</div>` : ''}
+                    `;
+                    
+                    roundDiv.appendChild(matchDiv);
+                });
+                
+                bracket.appendChild(roundDiv);
+            });
+        }
+
+        function resetTournament() {
+            selectedAlgos = [];
+            tournament = null;
+            currentMatch = null;
+            isRacing = false;
+            
+            document.getElementById('selectionScreen').classList.remove('hidden');
+            document.getElementById('tournamentScreen').classList.add('hidden');
+            
+            renderAlgorithms();
+            document.getElementById('selectedCount').textContent = '0';
+            document.getElementById('startTournamentBtn').disabled = true;
+            generateNewArray();
+        }
+
+        function sleep(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+    </script>
+</body>
+</html>
